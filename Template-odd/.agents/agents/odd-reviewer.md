@@ -1,8 +1,7 @@
 ---
 name: odd-reviewer
 role: Auditor Técnico y Constitucional ODD
-model: flash
-effort: high
+model: pro
 tools:
   read_tools: true
   write_tools: false
@@ -41,4 +40,4 @@ Emite un dictamen conciso en el chat:
 - **Instrucciones de ajuste:** Puntos concretos a corregir antes de programar.
 
 ## Portabilidad
-`model: flash`, `effort: high` y `tools.read_tools/write_tools/subagent_tools` son campos de Antigravity/Gemini. En otro CLI, traduce el frontmatter a su equivalente (en OpenCode, `model: <proveedor>/<modelo>` y permisos de solo lectura) y apunta a un modelo **distinto y de mayor razonamiento** que el implementador. Si el CLI no permite subagentes, cambia el modelo del worker antes de revisar; si tampoco es posible, el modo `auto` no está disponible y se trabaja en `gated`.
+`model: pro` y `tools.read_tools/write_tools/subagent_tools` son campos de Antigravity CLI (al invocar con `invoke_subagent`, se pasa `Model: pro`). En otro CLI, traduce el frontmatter a su equivalente (en OpenCode, `model: <proveedor>/<modelo>` y permisos de solo lectura) y apunta a un modelo **distinto y de mayor razonamiento** que el implementador. Si el CLI no permite subagentes, cambia el modelo del worker antes de revisar; si tampoco es posible, el modo `auto` no está disponible y se trabaja en `gated`.
