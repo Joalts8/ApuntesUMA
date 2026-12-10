@@ -17,7 +17,7 @@ def main() -> int:
         text = feature_file.read_text(encoding="utf-8", errors="ignore")
         title_match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
         state_match = re.search(r"^\*?\*?Estado:?\*?\*?\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
-        state = state_match.group(1).strip() if state_match else "Desconocido"
+        state = state_match.group(1).strip(" \t`*") if state_match else "Desconocido"
         if state.lower() != "completada":
             title = title_match.group(1).strip() if title_match else feature_file.parent.name
             open_items.append(f"- {feature_file.parent.name} | Estado: {state} | {title}")

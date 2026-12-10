@@ -8,7 +8,8 @@ PLACEHOLDER_RE = re.compile(r"<[A-Za-z0-9_ÁÉÍÓÚÜÑáéíóúüñ\s/-]{2,40
 
 
 def strip_code_blocks(text: str) -> str:
-    return re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    return re.sub(r"`[^`\n]+`", "", text)
 
 
 def main() -> int:

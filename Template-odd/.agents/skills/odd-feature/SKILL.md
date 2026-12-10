@@ -37,8 +37,7 @@ Delega en `odd-writer` la creación de `features/NNN-nombre/feature.md` desde `.
 * Si el OK llega, actualiza a `Estado: Aprobada` en `feature.md`. **Sin `Aprobada` no se escribe código ni tests.**
 
 ### Paso 5: Arranque de Implementación
-1. Actualiza `Estado: En curso` en `feature.md`.
-2. Actualiza `feature.md` a `Estado: En curso`.
+1. Actualiza `Estado: En curso` en `feature.md` y ejecuta `python .agents/hooks/sync_roadmap.py`.
 
 ### Paso 6: Implementación TDD con Subagentes
 1. Identifica las tareas `T-XX` ejecutables y su orden de dependencia. Las de validación final se reservan para `/odd-validate`.

@@ -33,7 +33,7 @@ Incorporar cambios sobre una feature con `Estado` distinto de `Completada`, mant
 Delega la actualización de `feature.md`: nuevo `HU-XX`/`RF-XX`, su `P-XX`, y las `T-XX` pendientes. Mantén intactos encabezado, historial y tareas cerradas.
 
 ### Paso 4: Puerta de Revisión
-`Estado: En mejora` en `feature.md` (el hook `sync_roadmap.py` sincroniza `constitution/roadmap.md`). Después, la misma puerta que en `/odd-feature`:
+`Estado: En mejora` en `feature.md` y ejecuta `python .agents/hooks/sync_roadmap.py`. Después, la misma puerta que en `/odd-feature`:
 * `gated` → OK explícito del usuario.
 * `auto` → dictamen de `odd-reviewer` (modelo distinto), límite 3+1.
 

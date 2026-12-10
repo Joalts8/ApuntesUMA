@@ -35,10 +35,9 @@ No firma la validación quien implementó, ni el mismo modelo.
 1. Delega en `odd-writer` (modelo bajo) la redacción de:
    * `docs/NNN-nombre/summary.md`, desde `.agents/skills/odd-validate/assets/summary.md`.
    * `docs/NNN-nombre/qa-note.md`, desde `.agents/skills/odd-validate/assets/qa-note.md`, incluyendo la matriz `RF`↔test, la cobertura y los casos "No comprobado".
-2. Actualiza `feature.md` a `Estado: Completada`.
-3. Marca `Estado: Completada` en `feature.md` con el porcentaje de cobertura.
-4. **Commit final** (`docs(feature): cierre de feature NNN`).
-5. Comunica el veredicto y el enlace al `qa-note.md`.
+2. Marca `Estado: Completada` en `feature.md` con el porcentaje de cobertura y ejecuta `python .agents/hooks/check_odd_placeholders.py` sobre los `.md` generados y `python .agents/hooks/sync_roadmap.py`.
+3. **Commit final** (`docs(feature): cierre de feature NNN`).
+4. Comunica el veredicto y el enlace al `qa-note.md`.
 
 #### B. Validación Fallida
 1. `odd-writer` genera `docs/NNN-nombre/repair.md`, desde `.agents/skills/odd-validate/assets/repair.md`, con fallos, traza mínima, causa raíz y tareas `R-XX`.

@@ -13,8 +13,18 @@ def collect_odd_features(root: Path) -> list[tuple[str, str]]:
     for feature_file in sorted(features_dir.glob("*/feature.md")):
         text = feature_file.read_text(encoding="utf-8", errors="ignore")
         state_match = re.search(r"^\*?\*?Estado:?\*?\*?\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
-        state = state_match.group(1).strip() if state_match else "Borrador"
+        state = state_match.group(1).strip(" \t`*") if state_match else "Borrador"
+        if "|" in state:
+            state = state.split("|", 1)[0].strip(" \t`*")
         items.append((feature_file.parent.name, state))
+    for spec_file in sorted(features_dir.glob("*/spec.md")):
+        if not (spec_file.parent / "feature.md").exists():
+            text = spec_file.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r"^\*?\*?Estado:?\*?\*?\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
+            state = m.group(1).strip(" \t`*<>") if m else "Borrador"
+            if "|" in state:
+                state = state.split("|", 1)[0].strip(" \t`*<>")
+            items.append((f"{spec_file.parent.name} (SDD)", state))
     return items
 
 

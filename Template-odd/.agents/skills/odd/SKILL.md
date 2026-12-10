@@ -53,7 +53,7 @@ Invoca la skill **`odd-classify`** sobre el issue, ticket o prompt. Devuelve `VE
 5. Rojo separable: se valida cada feature Amarilla con `odd-validate`. Rojo indivisible: `/sdd-validate`.
 
 ### Paso 4: Cierre
-Commit final y `Estado: Completada` (el hook `sync_roadmap.py` sincroniza `constitution/roadmap.md` automáticamente).
+Commit final y `Estado: Completada` (ejecutando `python .agents/hooks/sync_roadmap.py`).
 
 ### Paso 5: Clarificación (posterior al bucle)
 No forma parte del flujo inicial. Se entra de dos maneras:
@@ -69,7 +69,7 @@ Toda clarificación reabre la puerta del Paso 2 (`Estado: En mejora` → revisi�
 
 ### 1. Sincronización Automática en `constitution/roadmap.md`
 * **Verde:** **NO** se registra en `roadmap.md`; su trazabilidad vive en `docs/fast/`.
-* **Amarillo y Rojo:** el hook `.agents/hooks/sync_roadmap.py` actualiza `constitution/roadmap.md` automáticamente a partir del `Estado:` de cada `feature.md` (no lo edites a mano).
+* **Amarillo y Rojo:** las skills ejecutan `python .agents/hooks/sync_roadmap.py` en cada cambio de fase a partir del `Estado:` de cada `feature.md` (no lo edites a mano).
 
 ### 2. Memoria Técnica de Decisiones (3 Niveles)
 1. **Catálogo Global** (`docs/approved-decisions.md`): se aplica de inmediato y **prohibido** volver a registrarla. Si el archivo no existe, se inicializa desde `.agents/skills/odd-decisions-review/assets/approved-decisions.md`.

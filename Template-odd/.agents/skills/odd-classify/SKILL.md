@@ -11,7 +11,7 @@ Determinar el carril adecuado para una issue, ticket o prompt sin necesidad de c
 ## Entrada
 - Descripción de la issue, ticket o prompt.
 - **Pre-check de features abiertas (0 tokens):** ejecuta `python .agents/hooks/check_open_features.py` para obtener la lista de features con `Estado != Completada`. Si la issue amplía o modifica una de ellas, devuelve directamente **`CLARIFY <NNN-nombre>`** (`/odd-clarify <NNN-nombre>`).
-- Si no hay relación con ninguna feature abierta y el repo es grande, delega la exploración inicial en el subagente nativo `research` para estimar alcance e impacto sin llenar el contexto principal.
+- Si no hay relación con ninguna feature abierta y el repo es grande, delega la exploración inicial en el subagente nativo `research` (o explora tú directamente si el CLI no dispone de él) para estimar alcance e impacto sin llenar el contexto principal.
 
 ## Criterios de Clasificación
 

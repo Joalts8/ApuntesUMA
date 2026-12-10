@@ -68,5 +68,5 @@ Antes de diseñar o implementar cualquier cambio:
 
 ## Modo de Ejecución y Sincronización
 - **Modo (`gated` vs `auto`):** Por defecto todas las skills operan en `gated` (pausas de revisión humana). Si el prompt indica `modo: auto` (fábrica), no esperan confirmación humana y usan `odd-reviewer` (`pro`) para revisar `feature.md`.
-- **Roadmap:** `constitution/roadmap.md` se actualiza automáticamente mediante `.agents/hooks/sync_roadmap.py`; no lo edites manualmente desde las skills.
+- **Roadmap:** `constitution/roadmap.md` se sincroniza ejecutando `python .agents/hooks/sync_roadmap.py` en cada cambio de fase; no lo edites manualmente.
 - **Commits:** Conventional Commits en español, salvo que el proyecto especifique otro formato. Un commit por tarea completada y uno de cierre de feature.
