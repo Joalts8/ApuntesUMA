@@ -1,6 +1,6 @@
 ---
 name: odd
-description: Orquestador de Organic-Driven Development (ODD). Recibe un issue o prompt, elige carril (Verde, Amarillo o Rojo), redacta y revisa los artefactos, orquesta la implementación TDD con subagentes, valida y emite qa-note. Soporta modo auto (fábrica) y modo gated (aprobación humana entre fases).
+description: Orquestador de Organic-Driven Development (ODD). Recibe un issue o prompt, clasifica vía odd-classify (Verde, Amarillo o Rojo), coordina los artefactos con odd-writer (flash_lite), respeta las pausas humanas en modo manual o usa odd-reviewer (pro) en fábrica, y cierra con odd-validate.
 ---
 
 # Orquestador Organic-Driven Development (`/odd`)
@@ -8,7 +8,7 @@ description: Orquestador de Organic-Driven Development (ODD). Recibe un issue o 
 ## Propósito
 Punto de entrada del flujo ODD: fija el orden de los pasos y las puertas de revisión. Las normas estables viven en `AGENTS.md` y en `constitution/`; las plantillas, en los `assets/` de cada skill.
 
-`/odd` **no redacta ningún artefacto**: cada paso invoca la subskill correspondiente (`odd-fast`, `odd-feature`, `odd-clarify`, `odd-validate`) y es esa subskill la que usa su plantilla de `assets/`.
+`/odd` **no redacta ningún artefacto**: cada paso invoca la subskill correspondiente (`odd-classify`, `odd-fast`, `odd-feature`, `odd-clarify`, `odd-validate`) y es esa subskill la que usa su plantilla de `assets/`. En modo manual autónomo, usa `update_steps` para mostrar el avance de las fases al usuario.
 
 ---
 
@@ -16,13 +16,13 @@ Punto de entrada del flujo ODD: fija el orden de los pasos y las puertas de revi
 
 Se fija al arrancar: parámetro (`auto` / `gated`) o una sola pregunta. Sin respuesta explícita, `gated`.
 
-| Aspecto | `gated` (persona) | `auto` (fábrica) |
+| Aspecto | `gated` (manual autónomo / humano) | `auto` (fábrica, sin humano) |
 | :--- | :--- | :--- |
-| **Redacción de `.md`** | `odd-writer` o el propio agente | `odd-writer` obligatorio (modelo bajo) |
-| **Puerta de revisión** | OK explícito del usuario en el chat | `odd-reviewer` con **modelo distinto** al implementador |
-| **Decisión crítica (Nivel 3)** | Pregunta en chat y espera | `Estado: Bloqueada` + sección 6 de `feature.md` y detención |
-| **Auditoría de validación** | Recibe la matriz `RF`↔test y da el veredicto | `odd-reviewer` (modelo distinto) audita matriz y código huérfano |
-| **Fallback** | — | Si el CLI no permite modelo distinto para el revisor, cambia el modelo del worker antes de revisar; si tampoco, corre en `gated` |
+| **Redacción de `.md`** | `odd-writer` (`Model: flash_lite`) | `odd-writer` obligatorio (`Model: flash_lite`) |
+| **Puerta de revisión (`feature.md`)** | Pausa y OK explícito del usuario en el chat (no usa `odd-reviewer`) | `odd-reviewer` (`Model: pro`) |
+| **Decisión crítica (Nivel 3)** | `ask_question` / pregunta en chat y espera | `Estado: Bloqueada` + sección 6 de `feature.md` y detención |
+| **Auditoría de validación** | El usuario o `/odd-validate` verifica la matriz `RF`↔test | `odd-reviewer` (`Model: pro`), salvo si la fábrica ya ejecuta `/odd-validate` con **Neon** en hilo limpio |
+| **Fallback** | — | Si el CLI no permite subagentes, corre en `gated` |
 
 La revisión nunca la hace el mismo modelo, en el mismo hilo, que va a implementar después: eso es una auto-aprobación, no una puerta.
 
@@ -31,15 +31,7 @@ La revisión nunca la hace el mismo modelo, en el mismo hilo, que va a implement
 ## Bucle de Trabajo
 
 ### Paso 1: Entrada y Clasificación
-De un issue, ticket o prompt extrae: descripción, requisitos, historias de usuario y criterios de aceptación. Clasifica:
-
-| Carril | Criterio | Artefactos |
-| :--- | :--- | :--- |
-| 🟢 Verde | < 50 líneas, bug / chore / ajuste | `docs/fast/<YYYYMMDD>-<tipo>-<nombre>.md` |
-| 🟡 Amarillo | 50-500 líneas, feature estándar | `features/NNN-nombre/feature.md` + `docs/NNN-nombre/` |
-| 🔴 Rojo | > 500 líneas, breaking change o cambio troncálico | `docs/ADR/NN-*.md` + features derivadas |
-
-Si duda entre dos carriles, elige el mayor.
+Invoca la skill **`odd-classify`** sobre el issue, ticket o prompt. Devuelve `VERDE`, `AMARILLO`, `ROJO_DIVISIBLE` (varias Amarillas) o `ROJO_SDD` (skills de `Template-sdd/.agents/skills/`).
 
 ### Paso 2: Artefactos y Puerta de Revisión
 * **Verde → invoca la skill `odd-fast`:** no hay documento que revisar, así que no hay puerta. Va directo a TDD.
@@ -61,7 +53,7 @@ Si duda entre dos carriles, elige el mayor.
 5. Rojo separable: se valida cada feature Amarilla con `odd-validate`. Rojo indivisible: `/sdd-validate`.
 
 ### Paso 4: Cierre
-Commit final, `Estado: Completada` y roadmap a `Hecho` con el porcentaje de cobertura.
+Commit final y `Estado: Completada` (el hook `sync_roadmap.py` sincroniza `constitution/roadmap.md` automáticamente).
 
 ### Paso 5: Clarificación (posterior al bucle)
 No forma parte del flujo inicial. Se entra de dos maneras:
@@ -75,9 +67,9 @@ Toda clarificación reabre la puerta del Paso 2 (`Estado: En mejora` → revisi�
 
 ## Normas Transversales
 
-### 1. Transición Automática en `constitution/roadmap.md`
+### 1. Sincronización Automática en `constitution/roadmap.md`
 * **Verde:** **NO** se registra en `roadmap.md`; su trazabilidad vive en `docs/fast/`.
-* **Amarillo y Rojo:** al aprobarse la feature → `Siguiente`; al empezar TDD → `En curso`; al clarificar → `En mejora`; al terminar tareas → `En validación`; si falla → `En reparación`; al pasar → `Hecho` con cobertura.
+* **Amarillo y Rojo:** el hook `.agents/hooks/sync_roadmap.py` actualiza `constitution/roadmap.md` automáticamente a partir del `Estado:` de cada `feature.md` (no lo edites a mano).
 
 ### 2. Memoria Técnica de Decisiones (3 Niveles)
 1. **Catálogo Global** (`docs/approved-decisions.md`): se aplica de inmediato y **prohibido** volver a registrarla. Si el archivo no existe, se inicializa desde `.agents/skills/odd-decisions-review/assets/approved-decisions.md`.
@@ -96,4 +88,4 @@ Ciclo Red-Green-Refactor obligatorio en todo carril. Tras 3 fallos consecutivos 
 En la validación se audita que ningún código de producción quede sin `RF-XX` que lo respalde. Se justifica o se elimina.
 
 ### 6. Commits
-Conventional Commits en español. Un commit por tarea completada y uno de cierre de feature.
+Conventional Commits en español (salvo que el proyecto especifique otro formato). Un commit por tarea completada y uno de cierre de feature.

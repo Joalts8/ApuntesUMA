@@ -41,7 +41,7 @@ Validación exhaustiva de una feature/spec revisando los tests, el cumplimiento 
    Tanto en caso de éxito como de fallo, la redacción técnica del documento se delega en el subagente dedicado [`sdd-qa-writer`](../agents/sdd-qa-writer.md) (configurado con modelo Flash y esfuerzo de razonamiento bajo `low`) de forma continua:
    - **Si la validación ha fallado:**
      - Invoca al subagente dedicado [`sdd-qa-writer`](../agents/sdd-qa-writer.md) para redactar y guardar `/docs/NNN-nombre-feature/repair.md` inventariando los fallos detectados, tests fallidos, trazas relevantes y tareas desmarcadas en `tasks.md` a subsanar.
-     - Actualiza `constitution/roadmap.md` moviendo la feature a "En curso" (indicando fallo en validación).
+     - Registra el fallo en `qa-note.md` para volver a implementación.
      - Comunica el informe en el chat/registro con los pasos necesarios para subsanar los errores y el enlace al `repair.md`.
    - **Si la validación es exitosa (o >= 70% con criterios base cumplidos):**
      - Invoca al subagente dedicado [`sdd-qa-writer`](../agents/sdd-qa-writer.md) para redactar y persistir `/docs/NNN-nombre-feature/qa-note.md` de forma inmediata:
@@ -50,7 +50,7 @@ Validación exhaustiva de una feature/spec revisando los tests, el cumplimiento 
        3. Métricas de Cobertura Técnica de Código.
        4. Casos marcados como "No comprobado" por dependencias de APIs externas para revisión manual.
        5. Instrucciones manuales de prueba simples y accionables.
-     - Actualiza `constitution/roadmap.md`: mueve la feature a "Hecho" (o a "En validación" si quedan pendientes externos).
+     - Cierra la validación en `qa-note.md` (el hook `sync_roadmap.py` sincroniza `constitution/roadmap.md`).
      - Presenta en el chat/registro el veredicto final, el desglose de métricas y el enlace al `qa-note.md` generado.
 
 ## Reglas

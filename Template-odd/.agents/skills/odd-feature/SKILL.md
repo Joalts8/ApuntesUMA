@@ -34,10 +34,10 @@ Delega en `odd-writer` la creación de `features/NNN-nombre/feature.md` desde `.
   * `APROBADO` → continúa.
   * `REQUIERE AJUSTES` → corrige y repite el dictamen (límite 3+1; al 4º, `Estado: Bloqueada` con el diagnóstico en la sección 6).
   * `RECHAZADO` → detente y escala.
-* Si el OK llega, actualiza a `Estado: Aprobada` y registra la feature en `constitution/roadmap.md` en `Siguiente`. **Sin `Aprobada` no se escribe código ni tests.**
+* Si el OK llega, actualiza a `Estado: Aprobada` en `feature.md`. **Sin `Aprobada` no se escribe código ni tests.**
 
 ### Paso 5: Arranque de Implementación
-1. Mueve la feature de `Siguiente` a `En curso` en `constitution/roadmap.md`.
+1. Actualiza `Estado: En curso` en `feature.md`.
 2. Actualiza `feature.md` a `Estado: En curso`.
 
 ### Paso 6: Implementación TDD con Subagentes

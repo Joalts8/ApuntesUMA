@@ -23,6 +23,7 @@ Incorporar cambios sobre una feature con `Estado` distinto de `Completada`, mant
 1. Localiza `features/NNN-nombre/feature.md`.
 2. Determina qué cambia: ¿un `RF-XX` existente, uno nuevo, una `HU-XX` nueva? ¿Qué `P-XX` y `T-XX` se derivan?
 3. Comprueba que el cambio no empuja la feature al Carril Rojo (breaking change o > 500 líneas): si es así, para y propón `/adr`.
+4. Si hay ambigüedades con opciones claras (y estás en modo manual con humano), usa `ask_question` para resolverlas antes de modificar `feature.md`.
 
 ### Paso 2: Protección de lo Completado
 * Las tareas `[X]` **no se eliminan ni se reinician**.
@@ -32,7 +33,7 @@ Incorporar cambios sobre una feature con `Estado` distinto de `Completada`, mant
 Delega la actualización de `feature.md`: nuevo `HU-XX`/`RF-XX`, su `P-XX`, y las `T-XX` pendientes. Mantén intactos encabezado, historial y tareas cerradas.
 
 ### Paso 4: Puerta de Revisión
-`Estado: En mejora` en `feature.md` y `En mejora` en `constitution/roadmap.md`. Después, la misma puerta que en `/odd-feature`:
+`Estado: En mejora` en `feature.md` (el hook `sync_roadmap.py` sincroniza `constitution/roadmap.md`). Después, la misma puerta que en `/odd-feature`:
 * `gated` → OK explícito del usuario.
 * `auto` → dictamen de `odd-reviewer` (modelo distinto), límite 3+1.
 
