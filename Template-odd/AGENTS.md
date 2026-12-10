@@ -65,3 +65,8 @@ Antes de diseñar o implementar cualquier cambio:
 
 ## Documentación
 - Referencias a la constitución del proyecto (`constitution/`), memoria global (`docs/approved-decisions.md`) y bitácoras ágiles (`docs/fast/`).
+
+## Modo de Ejecución y Sincronización
+- **Modo (`gated` vs `auto`):** Por defecto todas las skills operan en `gated` (pausas de revisión humana). Si el prompt indica `modo: auto` (fábrica), no esperan confirmación humana y usan `odd-reviewer` (`pro`) para revisar `feature.md`.
+- **Roadmap:** `constitution/roadmap.md` se actualiza automáticamente mediante `.agents/hooks/sync_roadmap.py`; no lo edites manualmente desde las skills.
+- **Commits:** Conventional Commits en español, salvo que el proyecto especifique otro formato. Un commit por tarea completada y uno de cierre de feature.

@@ -18,8 +18,8 @@ En **Organic-Driven Development (ODD)**:
 2. **Cero Burocracia en Tareas Menores (Carril Verde):** Bugs y ajustes (<50 líneas) se resuelven directamente con TDD y un registro ágil en `docs/fast/`.
 3. **Documento Unificado y Trazabilidad en Cascada (Carril Amarillo):** Las features habituales combinan spec, plan y tareas en un único archivo (`feature.md`), con historias de usuario y trazabilidad completa (`HU-XX` → `RF-XX` → `P-XX` → `T-XX`).
 4. **Resiliencia Automática y Subagentes de Bajo Consumo:** 
-   - La redacción pesada de documentación se delega en subagentes ultra-ligeros (`odd-writer`) que usan modelos Flash en esfuerzo bajo (`effort: low`) para no malgastar cuota de razonamiento.
-   - La revisión crítica (diseño y validación) la ejerce `odd-reviewer`, siempre con un modelo distinto al que implementa: mismo modelo y mismo hilo no es una revisión.
+   - La redacción pesada de documentación se delega en subagentes ultra-ligeros (`odd-writer`) que usan `model: flash_lite` para no malgastar cuota de razonamiento.
+   - En **modo manual** las pausas de revisión las hace el **humano**. En **fábrica** (sin humano), la revisión de `feature.md` la ejerce `odd-reviewer` (`model: pro`), y la validación usa `odd-reviewer` salvo que corra aislada con **Neon**.
    - Si la validación falla, se activa automáticamente el bucle de reparación (`repair.md`) con límite de reintentos 3+1.
 5. **Memoria de Decisiones Evolutiva:** Reutilización automática de decisiones aprobadas globales y de features previas relacionadas.
 
@@ -53,9 +53,9 @@ Cuando un proyecto ODD está en funcionamiento, su estructura de directorios que
 ├── .github/                 ← [Reutilizado de Template-sdd] Workflows, plantillas de issues y PRs
 ├── .agents/                 ← Configuración de agentes ODD
 │   ├── agents/              ← Subagentes especializados de bajo consumo
-│   │   ├── odd-writer.md    ← Redactor Flash (effort: low) para feature.md, summary.md, repair.md y qa-note.md
-│   │   └── odd-reviewer.md  ← Auditor de diseño (puerta) y de validación (matriz RF↔test y código huérfano)
-│   └── skills/              ← Habilidades ODD (odd, odd-fast, odd-feature, odd-clarify, odd-validate, odd-decisions-review)
+│   │   ├── odd-writer.md    ← Redactor `flash_lite` para feature.md, summary.md, repair.md y qa-note.md
+│   │   └── odd-reviewer.md  ← Auditor `pro` de diseño (puerta en fábrica) y de validación (matriz RF↔test y código huérfano)
+│   └── skills/              ← Habilidades ODD (odd, odd-classify, odd-fast, odd-feature, odd-clarify, odd-validate, odd-decisions-review)
 ├── constitution/            ← Reglas estables del proyecto (mission.md, tech-stack.md, roadmap.md)
 ├── docs/                    ← Documentación viva y memoria técnica
 │   ├── approved-decisions.md ← Catálogo global de decisiones consolidadas
@@ -69,7 +69,7 @@ Cuando un proyecto ODD está en funcionamiento, su estructura de directorios que
 
 > [!IMPORTANT]
 > **Los subagentes están pensados para Antigravity CLI y hay que adaptarlos si usas otro CLI:**
-> - `.agents/agents/odd-writer.md` y `.agents/agents/odd-reviewer.md` usan campos propios de Antigravity/Gemini: `model: flash`, `effort: low|high` y `tools.read_tools/write_tools/subagent_tools`. Claude Code, Cursor, Codex u OpenCode no interpretan esos campos: tradúcelos a su modelo y permisos equivalentes (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions` en la definición del agente).
+> - `.agents/agents/odd-writer.md` y `.agents/agents/odd-reviewer.md` usan campos propios de Antigravity CLI: `model: flash_lite` / `model: pro` y `tools.read_tools/write_tools/subagent_tools`. Claude Code, Cursor, Codex u OpenCode no interpretan esos campos: tradúcelos a su modelo y permisos equivalentes (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions` en la definición del agente).
 > - La estrategia de bajo consumo se mantiene en cualquier CLI, pero debes apuntar `odd-writer` al modelo rápido/barato de tu proveedor y `odd-reviewer` al de mayor razonamiento.
 > - Las skills `odd-*`, los `assets/` y los documentos de ODD no dependen del CLI: se reutilizan tal cual; solo cambia cómo los carga e invoca cada herramienta.
 > - Como este README no se copia al proyecto, la regla de adaptación también vive en `AGENTS.md` y en la sección **Portabilidad** de `odd-writer.md` y `odd-reviewer.md`, que sí se copian.
@@ -264,7 +264,7 @@ Si la validación de una feature falla (tests rotos, linter, criterios de acepta
 ### C) Subagentes de Redacción (`odd-writer`) y Auditoría (`odd-reviewer`)
 Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del agente principal:
 * La redacción y actualización de archivos Markdown (`feature.md`, `summary.md`, `repair.md`, `qa-note.md`, y bitácoras en `docs/fast/`) se delega en `.agents/agents/odd-writer.md`.
-* Corre con el modelo `flash` y parámetro `effort: low`, optimizando costes y garantizando rapidez. Si el CLI no soporta subagentes, se cambia el modelo del worker durante la redacción.
+* Corre con el modelo `flash_lite`, optimizando costes y garantizando rapidez. Si el CLI no soporta subagentes, se cambia el modelo del worker durante la redacción.
 * `odd-writer` es de solo escritura de plantillas: no decide, no inventa requisitos ni rellena huecos. Si un `RF` no tiene test, lo escribe como no cubierto.
 * `odd-reviewer` es su contraparte de solo lectura: audita con un modelo distinto y nunca redacta artefactos.
 

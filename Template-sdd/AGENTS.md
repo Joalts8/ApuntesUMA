@@ -35,3 +35,8 @@ Opcional si hay tech-Stack junto a alguna cosa mas de ese archivo.
 
 ## Documentación
 - Referencias a más reglas, contexto, documentación y especificaciones.
+
+## Modo de Ejecución y Sincronización
+- **Modo (`gated` vs `auto`):** Por defecto todas las skills operan en `gated` (pausas de revisión humana). Si el prompt indica `modo: auto` (fábrica), no esperan confirmación humana y continúan de forma autónoma (o marcan bloqueo si falta una decisión crítica).
+- **Roadmap:** `constitution/roadmap.md` se sincroniza automáticamente mediante el hook `sync_roadmap.py`; no lo edites manualmente desde las skills.
+- **Commits:** Conventional Commits en español, salvo que el proyecto especifique otro formato. Un commit por tarea completada y uno de cierre de feature.
